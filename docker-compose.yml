@@ -1,0 +1,61 @@
+version: '3.8'
+
+networks:
+  pisignage-net:
+    external: true
+
+services:
+  cap-backend:
+    build: ./backend
+    ports:
+      - "3100:3000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - cap-db
+    environment:
+      - PISIGNAGE_API=http://apex-pisignage-1:3000
+      - PISIGNAGE_USER=octopus
+      - PISIGNAGE_PASS=octopus
+    networks:
+      - pisignage-net
+
+  cap-frontend:
+    build: ./frontend
+    ports:
+      - "3200:80"
+    networks:
+      - pisignage-net
+
+  cap-db:
+    image: mysql:8
+    restart: always
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: cap@1234
+      MYSQL_DATABASE: capdb
+    volumes:
+      - cap-db-data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - pisignage-net
+
+  cap-monitor:
+    build: ./cap-monitor
+    restart: always
+    depends_on:
+      - cap-db
+    environment:
+      - DB_HOST=cap-db
+      - DB_USER=root
+      - DB_PASSWORD=cap@1234
+      - DB_NAME=capdb
+      - PISIGNAGE_API=http://apex-pisignage-1:3000
+      - PISIGNAGE_USER=octopus
+      - PISIGNAGE_PASS=octopus
+    networks:
+      - pisignage-net
+
+volumes:
+  cap-db-data:

@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS capdb;
+
+USE capdb;
+
+CREATE TABLE IF NOT EXISTS triggers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  severity VARCHAR(255),
+  playlist VARCHAR(255),
+  group_name VARCHAR(255)
+);
